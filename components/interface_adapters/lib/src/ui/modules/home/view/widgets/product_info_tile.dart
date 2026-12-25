@@ -170,7 +170,7 @@ class ProductInfoTile extends StatelessWidget {
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          _onWarSponsorsSecondarySourceTap(resources);
+                          _onWarSponsorsKseSourceTap(resources);
                         },
                     ),
                     TextSpan(
@@ -190,7 +190,7 @@ class ProductInfoTile extends StatelessWidget {
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          _onWarSponsorsPrimarySourceTap(resources);
+                          _onWarSponsorsYaleSourceTap(resources);
                         },
                     ),
                   ],
@@ -398,21 +398,21 @@ class ProductInfoTile extends StatelessWidget {
     );
   }
 
-  /// Launches the primary source URL for war sponsors.
+  /// Launches the Yale list source URL for war sponsors.
   ///
   /// Returns `true` if the URL was successfully launched, `false` otherwise.
-  Future<bool> _onWarSponsorsPrimarySourceTap(Resources resources) {
-    final Uri link = Uri.parse(resources.strings.russiaSponsorsSource1);
+  Future<bool> _onWarSponsorsYaleSourceTap(Resources resources) {
+    final Uri link = Uri.parse(resources.strings.russiaSponsorsYaleSource);
     return launchUrl(link);
   }
 
-  /// Launches the secondary source URL for war sponsors.
+  /// Launches the KSE source URL for war sponsors.
   ///
   /// Returns `true` if the URL was successfully launched, `false` otherwise.
-  Future<bool> _onWarSponsorsSecondarySourceTap(Resources resources) {
+  Future<bool> _onWarSponsorsKseSourceTap(Resources resources) {
     final String url = info.leaveRussiaUrl.isNotEmpty
         ? info.leaveRussiaUrl
-        : resources.strings.russiaSponsorsSource2;
+        : resources.strings.russiaSponsorsKseSource;
     final Uri link = Uri.parse(url);
     return launchUrl(link);
   }
@@ -464,8 +464,8 @@ class ProductInfoTile extends StatelessWidget {
     return MarkAsNonFoodDialog.show(context: context, barcode: info.barcode);
   }
 
-  void _onLongPressOrigin(BuildContext context) {
-    UpdateOriginDialog.show(
+  Future<void> _onLongPressOrigin(BuildContext context) {
+    return UpdateOriginDialog.show(
       context: context,
       barcode: info.barcode,
       initialCountry: value,
