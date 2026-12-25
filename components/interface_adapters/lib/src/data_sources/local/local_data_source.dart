@@ -7,9 +7,7 @@ abstract interface class LocalDataSource {
 
   Future<List<TerrorismSponsor>> getTerrorismSponsors();
 
-  String getGs1CountryFromBarcode(String barcode);
-
-  Set<IsoCountry> getIsoCountryCodesFromBarcode(String barcode);
+  Set<IsoCountry> getGs1IsoCountriesFromBarcode(String barcode);
 
   String getReportedOriginFromBarcode(String barcode);
 

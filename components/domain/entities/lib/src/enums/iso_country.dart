@@ -2,6 +2,12 @@ import 'package:entities/src/enums/language.dart';
 
 /// ISO 3166-1 alpha-2 country codes used for GS1 barcode country mapping
 /// and self-contained localization.
+///
+/// The `Iso` prefix provides clarity on the exact nature of these entries,
+/// ensuring that other country concepts do not blend into this enum.
+/// This representation is explicitly designed for ISO standard values, as
+/// adding any country not part of the standard would disrupt systems relying
+/// on the ISO/GS1 standard.
 enum IsoCountry {
   andorra(isoCode: 'ad', englishName: 'Andorra', ukrainianName: 'Андорра'),
   unitedArabEmirates(
