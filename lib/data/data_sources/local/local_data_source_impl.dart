@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:entities/entities.dart';
 import 'package:ethical_scanner/data/data_sources/local/reported_origins.g.dart';
 import 'package:ethical_scanner/data/data_sources/remote/models/russia_sponsors_response/russia_sponsor_response.dart';
 import 'package:ethical_scanner/res/enums/settings.dart';
+import 'package:ethical_scanner/services/home_widget_navigation_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:interface_adapters/interface_adapters.dart';
@@ -500,6 +502,10 @@ class LocalDataSourceImpl implements LocalDataSource {
     final String safeLanguageCode = isSupported
         ? languageIsoCode
         : Language.en.isoLanguageCode;
+
+    unawaited(
+      HomeWidgetNavigationService.updateWidgetLanguage(safeLanguageCode),
+    );
 
     return _preferences.setString(
       Settings.languageIsoCode.key,

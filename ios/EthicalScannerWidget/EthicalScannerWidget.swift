@@ -30,25 +30,54 @@ enum Season {
     }
 }
 
+extension String {
+    func localized(for languageCode: String) -> String {
+        guard let path = Bundle.main.path(forResource: languageCode, ofType: "lproj"),
+              let bundle = Bundle(path: path) else {
+            return NSLocalizedString(self, comment: "")
+        }
+        return NSLocalizedString(self, bundle: bundle, comment: "")
+    }
+}
+
 struct SimpleEntry: TimelineEntry {
     let date: Date
     let season: Season
+    let languageCode: String
 }
 
 struct Provider: TimelineProvider {
+    private var sharedDefaults: UserDefaults? {
+        UserDefaults(suiteName: "group.com.turskyi.ethicalScanner")
+    }
+
+    private var currentLanguageCode: String {
+        if let savedLanguage = sharedDefaults?.string(forKey: "selected_language"), !savedLanguage.isEmpty {
+            return savedLanguage
+        }
+        if #available(iOS 16.0, macOS 13.0, *) {
+            let systemLang = Locale.current.language.languageCode?.identifier ?? "en"
+            return systemLang.hasPrefix("uk") ? "uk" : "en"
+        } else {
+            let systemLang = Locale.current.languageCode ?? "en"
+            return systemLang.hasPrefix("uk") ? "uk" : "en"
+        }
+    }
+
     func placeholder(in context: Context) -> SimpleEntry {
-        SimpleEntry(date: Date(), season: Season.current())
+        SimpleEntry(date: Date(), season: Season.current(), languageCode: currentLanguageCode)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) {
-        let entry = SimpleEntry(date: Date(), season: Season.current())
+        let entry = SimpleEntry(date: Date(), season: Season.current(), languageCode: currentLanguageCode)
         completion(entry)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
         let currentDate = Date()
         let currentSeason = Season.current(for: currentDate)
-        let entry = SimpleEntry(date: currentDate, season: currentSeason)
+        let lang = currentLanguageCode
+        let entry = SimpleEntry(date: currentDate, season: currentSeason, languageCode: lang)
 
         let calendar = Calendar.current
         var entries: [SimpleEntry] = [entry]
@@ -57,7 +86,7 @@ struct Provider: TimelineProvider {
             if let futureDate = calendar.date(byAdding: .day, value: dayOffset, to: currentDate) {
                 let futureSeason = Season.current(for: futureDate)
                 if futureSeason != currentSeason {
-                    let transitionEntry = SimpleEntry(date: calendar.startOfDay(for: futureDate), season: futureSeason)
+                    let transitionEntry = SimpleEntry(date: calendar.startOfDay(for: futureDate), season: futureSeason, languageCode: lang)
                     entries.append(transitionEntry)
                     break
                 }
@@ -100,7 +129,7 @@ struct EthicalScannerWidgetEntryView : View {
             }
         }
         .widgetContainerBackground(sunriseGradient)
-        .accessibilityLabel("Scan a product")
+        .accessibilityLabel(Text("Scan a product".localized(for: entry.languageCode)))
     }
 
     private var seasonalDecoration: some View {
@@ -148,7 +177,7 @@ struct EthicalScannerWidgetEntryView : View {
                 .font(.system(size: 42, weight: .bold))
                 .foregroundColor(cetaceanBlue)
 
-            Text("Scan")
+            Text("Scan".localized(for: entry.languageCode))
                 .font(.system(size: 16, weight: .bold, design: .rounded))
                 .foregroundColor(cetaceanBlue)
 
@@ -164,11 +193,11 @@ struct EthicalScannerWidgetEntryView : View {
                 .foregroundColor(cetaceanBlue)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Ethical Scanner")
+                Text("Ethical Scanner".localized(for: entry.languageCode))
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(cetaceanBlue)
 
-                Text("Know what you support")
+                Text("Know what you support".localized(for: entry.languageCode))
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundColor(cetaceanBlue.opacity(0.85))
             }
@@ -203,13 +232,27 @@ extension WidgetConfiguration {
 struct EthicalScannerWidget: Widget {
     let kind: String = "EthicalScannerWidget"
 
+    private var currentLanguageCode: String {
+        let sharedDefaults = UserDefaults(suiteName: "group.com.turskyi.ethicalScanner")
+        if let savedLanguage = sharedDefaults?.string(forKey: "selected_language"), !savedLanguage.isEmpty {
+            return savedLanguage
+        }
+        if #available(iOS 16.0, macOS 13.0, *) {
+            let systemLang = Locale.current.language.languageCode?.identifier ?? "en"
+            return systemLang.hasPrefix("uk") ? "uk" : "en"
+        } else {
+            let systemLang = Locale.current.languageCode ?? "en"
+            return systemLang.hasPrefix("uk") ? "uk" : "en"
+        }
+    }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             EthicalScannerWidgetEntryView(entry: entry)
                 .widgetURL(URL(string: "ethicalscanner://scan?homeWidget=true"))
         }
-        .configurationDisplayName("Ethical Scanner")
-        .description("Tap to scan a product.")
+        .configurationDisplayName(LocalizedStringKey("Ethical Scanner".localized(for: currentLanguageCode)))
+        .description(LocalizedStringKey("Tap to scan a product.".localized(for: currentLanguageCode)))
         .supportedFamilies([.systemSmall, .systemMedium])
         .disableContentMarginsIfNeeded()
     }

@@ -14,7 +14,7 @@ EXTERNAL SOURCES:
     :path: Flutter
 
 SPEC CHECKSUMS:
-  audiofileplayer: 4aaff759a721ec3a850a682e0d9ec554e5f9e86f
+  audiofileplayer: 6a8fb0c6c103690f328bcaeec02ab4d48461128c
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
 
 PODFILE CHECKSUM: 94e1974a37bba7cfaccb0d7ad8c84fa4e948cfea

@@ -16,6 +16,7 @@
 		66EC90032B93A1A0005B25C9 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 66EC90092B93A1A0005B25C9 /* WidgetKit.framework */; };
 		66EC90042B93A1A0005B25C9 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 66EC900A2B93A1A0005B25C9 /* SwiftUI.framework */; };
 		66EC90052B93A1A0005B25C9 /* EthicalScannerWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 66EC90082B93A1A0005B25C9 /* EthicalScannerWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		66EC90252B93A1A0005B25C9 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 66EC90262B93A1A0005B25C9 /* Localizable.strings */; };
 		716BCABB87E0221D5F98EED1 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E929D71DA21B7933AF409DA5 /* Pods_Runner.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -81,6 +82,8 @@
 		66EC900B2B93A1A0005B25C9 /* EthicalScannerWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EthicalScannerWidgetBundle.swift; sourceTree = "<group>"; };
 		66EC900C2B93A1A0005B25C9 /* EthicalScannerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EthicalScannerWidget.swift; sourceTree = "<group>"; };
 		66EC900D2B93A1A0005B25C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		66EC90272B93A1A0005B25C9 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		66EC90282B93A1A0005B25C9 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		735B205E824AFD1086640899 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		73ADF4CDC221C1AF003D65DF /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -160,6 +163,7 @@
 				66EC900B2B93A1A0005B25C9 /* EthicalScannerWidgetBundle.swift */,
 				66EC900C2B93A1A0005B25C9 /* EthicalScannerWidget.swift */,
 				66EC900D2B93A1A0005B25C9 /* Info.plist */,
+				66EC90262B93A1A0005B25C9 /* Localizable.strings */,
 			);
 			path = EthicalScannerWidget;
 			sourceTree = "<group>";
@@ -328,7 +332,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
-				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -353,6 +357,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				66EC90252B93A1A0005B25C9 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -394,13 +399,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -511,6 +512,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		66EC90262B93A1A0005B25C9 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				66EC90272B93A1A0005B25C9 /* en */,
+				66EC90282B93A1A0005B25C9 /* uk */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -997,7 +1007,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
 		};
