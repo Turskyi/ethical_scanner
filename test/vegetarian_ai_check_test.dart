@@ -113,39 +113,37 @@ void main() {
       presenter.close();
     });
 
-    test(
-      'translates emoji-only ingredients to English word instead of using product name',
-      () async {
-        presenter.add(
-          const ShowProductInfoEvent(
-            ProductInfo(
-              barcode: '7441019900043',
-              name: 'Costco',
-              ingredientList: <String>['🍍'],
-            ),
-          ),
-        );
-
-        await expectLater(
-          presenter.stream,
-          emitsThrough(isA<LoadedProductInfoState>()),
-        );
-
-        presenter.add(
-          const CheckVegetarianWithAiEvent(
-            ingredients: '🍍',
+    test('translates emoji-only ingredients to English word instead of using '
+        'product name', () async {
+      presenter.add(
+        const ShowProductInfoEvent(
+          ProductInfo(
             barcode: '7441019900043',
+            name: 'Costco',
+            ingredientList: <String>['🍍'],
           ),
-        );
+        ),
+      );
 
-        await expectLater(
-          presenter.stream,
-          emitsThrough(isA<VegetarianCheckSuccessState>()),
-        );
+      await expectLater(
+        presenter.stream,
+        emitsThrough(isA<LoadedProductInfoState>()),
+      );
 
-        expect(gateway.lastCheckedIngredients, equals('pineapple'));
-      },
-    );
+      presenter.add(
+        const CheckVegetarianWithAiEvent(
+          ingredients: '🍍',
+          barcode: '7441019900043',
+        ),
+      );
+
+      await expectLater(
+        presenter.stream,
+        emitsThrough(isA<VegetarianCheckSuccessState>()),
+      );
+
+      expect(gateway.lastCheckedIngredients, equals('pineapple'));
+    });
 
     test('translates emojis in mixed ingredients text', () async {
       presenter.add(
