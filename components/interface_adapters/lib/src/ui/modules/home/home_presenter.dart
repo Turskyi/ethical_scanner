@@ -613,44 +613,84 @@ class HomePresenter extends Bloc<HomeEvent, HomeViewModel> {
     CheckVegetarianWithAiEvent event,
     Emitter<HomeViewModel> emit,
   ) async {
-    if (state is LoadedProductInfoState) {
-      final LoadedProductInfoState current = state as LoadedProductInfoState;
+    final HomeViewModel currentState = state;
+    if (currentState is LoadedProductInfoState) {
       emit(
         AnalyzingIngredientsState(
-          language: current.language,
-          productInfoMap: current.productInfoMap,
-          productInfo: current.productInfo,
-          isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+          language: currentState.language,
+          productInfoMap: currentState.productInfoMap,
+          productInfo: currentState.productInfo,
+          isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
         ),
       );
       try {
-        final AiVegetarianCheckResponse response = await _checkVegetarianUseCase
-            .call(
-              CheckVegetarianParams(
-                ingredients: event.ingredients,
-                barcode: event.barcode,
-                language: current.language,
-              ),
-            );
+        final String ingredientsToSubmit = _getPrintableIngredientsText(
+          ingredients: event.ingredients,
+          productName: currentState.productInfo.name,
+        );
+        final AiVegetarianCheckResponse response =
+            await _checkVegetarianUseCase.call(
+          CheckVegetarianParams(
+            ingredients: ingredientsToSubmit,
+            barcode: event.barcode,
+            language: currentState.language,
+          ),
+        );
         emit(
           VegetarianCheckSuccessState(
             response: response,
-            language: current.language,
-            productInfoMap: current.productInfoMap,
-            productInfo: current.productInfo,
-            isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+            language: currentState.language,
+            productInfoMap: currentState.productInfoMap,
+            productInfo: currentState.productInfo,
+            isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
           ),
         );
       } catch (error) {
         emit(
           ActionErrorState(
             errorMessage: '$error',
-            language: current.language,
-            productInfoMap: current.productInfoMap,
-            productInfo: current.productInfo,
-            isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+            language: currentState.language,
+            productInfoMap: currentState.productInfoMap,
+            productInfo: currentState.productInfo,
+            isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
           ),
         );
+      }
+    }
+  }
+
+  String _getPrintableIngredientsText({
+    required String ingredients,
+    required String productName,
+  }) {
+    final RegExp emojiRegex = RegExp(
+      '[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
+      unicode: true,
+    );
+    final RegExp letterOrDigitRegex = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+    final String cleanedIngredients = ingredients
+        .replaceAll(emojiRegex, '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    if (letterOrDigitRegex.hasMatch(cleanedIngredients)) {
+      return cleanedIngredients;
+    } else {
+      final String cleanedProductName = productName
+          .replaceAll(emojiRegex, '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (letterOrDigitRegex.hasMatch(cleanedProductName)) {
+        return cleanedProductName;
+      } else {
+        if (cleanedIngredients.isNotEmpty) {
+          return cleanedIngredients;
+        } else if (cleanedProductName.isNotEmpty) {
+          return cleanedProductName;
+        } else {
+          return ingredients;
+        }
       }
     }
   }

@@ -44,7 +44,8 @@ def SIGNING_KEY_DEBUG_PATH = keyProperties.getProperty(
 )
 def SIGNING_KEY_DEBUG_PASSWORD = keyProperties.getProperty(
         'SIGNING_KEY_DEBUG_PASSWORD')
-def SIGNING_KEY_DEBUG_KEY = keyProperties.getProperty('SIGNING_KEY_DEBUG_KEY'
+def SIGNING_KEY_DEBUG_KEY = keyProperties.getProperty(
+        'SIGNING_KEY_DEBUG_KEY',
 )
 def SIGNING_KEY_DEBUG_KEY_PASSWORD = keyProperties.getProperty(
         'SIGNING_KEY_DEBUG_KEY_PASSWORD'
@@ -159,6 +160,6 @@ flutter {
 }
 
 dependencies {
-    implementation 'com.google.firebase:firebase-crashlytics:21.1.0'
+    implementation 'com.google.firebase:firebase-crashlytics:21.1.1'
     implementation 'com.google.firebase:firebase-analytics:24.0.0'
 }

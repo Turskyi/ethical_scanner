@@ -155,9 +155,29 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     required String barcode,
     required Language language,
   }) async {
+    final RegExp emojiRegex = RegExp(
+      '[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
+      unicode: true,
+    );
+    final RegExp letterOrDigitRegex = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+    final String cleanedIngredients = ingredients
+        .replaceAll(emojiRegex, '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    final String sanitizedIngredients;
+    if (letterOrDigitRegex.hasMatch(cleanedIngredients)) {
+      sanitizedIngredients = cleanedIngredients;
+    } else if (cleanedIngredients.isNotEmpty) {
+      sanitizedIngredients = cleanedIngredients;
+    } else {
+      sanitizedIngredients = ingredients;
+    }
+
     return _restClient.checkVegetarianWithAi(
       AiVegetarianCheckRequest(
-        ingredients: ingredients,
+        ingredients: sanitizedIngredients,
         barcode: barcode,
         language: language.isoLanguageCode,
       ),
