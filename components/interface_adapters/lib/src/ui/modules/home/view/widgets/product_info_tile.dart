@@ -8,6 +8,7 @@ import 'package:flutter_translate/flutter_translate.dart';
 import 'package:interface_adapters/src/ui/modules/home/home_presenter.dart';
 import 'package:interface_adapters/src/ui/modules/home/view/widgets/edit_product_details_dialog.dart';
 import 'package:interface_adapters/src/ui/modules/home/view/widgets/evidence_photo_dialog.dart';
+import 'package:interface_adapters/src/ui/modules/home/view/widgets/kse_company_details_bottom_sheet.dart';
 import 'package:interface_adapters/src/ui/modules/home/view/widgets/mark_as_non_food_dialog.dart';
 import 'package:interface_adapters/src/ui/modules/home/view/widgets/remove_ingredients_dialog.dart';
 import 'package:interface_adapters/src/ui/modules/home/view/widgets/terrorism_documents_bottom_sheet.dart';
@@ -170,7 +171,7 @@ class ProductInfoTile extends StatelessWidget {
                       ),
                       recognizer: TapGestureRecognizer()
                         ..onTap = () {
-                          _onWarSponsorsKseSourceTap(resources);
+                          _onWarSponsorsKseSourceTap(context, resources);
                         },
                     ),
                     TextSpan(
@@ -409,13 +410,31 @@ class ProductInfoTile extends StatelessWidget {
   /// Launches the KSE source URL for war sponsors.
   ///
   /// Returns `true` if the URL was successfully launched, `false` otherwise.
-  Future<bool> _onWarSponsorsKseSourceTap(Resources resources) {
-    final String rawUrl = info.leaveRussiaUrl.isNotEmpty
-        ? info.leaveRussiaUrl
-        : resources.strings.russiaSponsorsKseSource;
-    final String url = KseCompanyPage.convertToB4UkraineUrl(rawUrl);
-    final Uri link = Uri.parse(url);
-    return launchUrl(link);
+  Future<bool> _onWarSponsorsKseSourceTap(
+    BuildContext context,
+    Resources resources,
+  ) {
+    final String currentLocaleCode = LocalizedApp.of(
+      context,
+    ).delegate.currentLocale.languageCode;
+    final Language language = Language.fromIsoLanguageCode(currentLocaleCode);
+    final KseItem? kseItem = info.kseItem;
+
+    if (language.isUkrainian && kseItem != null && kseItem.hasDetails) {
+      KseCompanyDetailsBottomSheet.show(
+        context,
+        item: kseItem,
+        language: language,
+      );
+      return Future<bool>.value(true);
+    } else {
+      final String rawUrl = info.leaveRussiaUrl.isNotEmpty
+          ? info.leaveRussiaUrl
+          : resources.strings.russiaSponsorsKseSource;
+      final String url = KseCompanyPage.convertToB4UkraineUrl(rawUrl);
+      final Uri link = Uri.parse(url);
+      return launchUrl(link);
+    }
   }
 
   void _onStateSponsorsTerrorismTap(BuildContext context, Resources resources) {

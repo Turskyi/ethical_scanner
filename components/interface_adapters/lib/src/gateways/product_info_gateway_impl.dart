@@ -154,7 +154,10 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
         try {
           final Object? decoded = jsonDecode(cached);
           if (decoded is Map<String, Object?>) {
-            return KseResponse.fromJson(decoded);
+            final KseResponse cachedResponse = KseResponse.fromJson(decoded);
+            if (cachedResponse.firstItem?.hasDetails == true) {
+              return cachedResponse;
+            }
           }
         } catch (e) {
           debugPrint('Failed to decode cached KSE info for $barcode: $e');

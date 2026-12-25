@@ -3,6 +3,7 @@ import 'package:entities/src/enums/language.dart';
 import 'package:entities/src/enums/product_response_type.dart';
 import 'package:entities/src/enums/vegan.dart';
 import 'package:entities/src/enums/vegetarian.dart';
+import 'package:entities/src/rest_client/kse_item.dart';
 
 class ProductInfo {
   const ProductInfo({
@@ -30,6 +31,7 @@ class ProductInfo {
     this.imageIngredientsUrl = '',
     this.responseType = ProductResponseType.openFoodFacts,
     this.leaveRussiaUrl = '',
+    this.kseItem,
   });
 
   final String barcode;
@@ -98,6 +100,7 @@ class ProductInfo {
   /// the UI, it opens this company page instead of the generic site-wide source
   /// link.
   final String leaveRussiaUrl;
+  final KseItem? kseItem;
 
   /// EAN barcode prefix for Russia (barcodes starting with '46').
   static const String russianBarcodePrefix = '46';
@@ -167,6 +170,7 @@ class ProductInfo {
     String? imageIngredientsUrl,
     ProductResponseType? responseType,
     String? leaveRussiaUrl,
+    KseItem? kseItem,
   }) {
     return ProductInfo(
       barcode: barcode ?? this.barcode,
@@ -194,6 +198,7 @@ class ProductInfo {
       imageIngredientsUrl: imageIngredientsUrl ?? this.imageIngredientsUrl,
       responseType: responseType ?? this.responseType,
       leaveRussiaUrl: leaveRussiaUrl ?? this.leaveRussiaUrl,
+      kseItem: kseItem ?? this.kseItem,
     );
   }
 

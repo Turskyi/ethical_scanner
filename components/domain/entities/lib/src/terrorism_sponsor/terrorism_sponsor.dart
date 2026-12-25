@@ -6,15 +6,45 @@ abstract interface class TerrorismSponsor {
     required this.status,
     required this.name,
     required this.brands,
+    this.country = '',
+    this.description = '',
+    this.action = '',
+    this.websiteUrl = '',
   });
 
   final String id;
   final String status;
   final String name;
   final String brands;
+  final String country;
+  final String description;
+  final String action;
+  final String websiteUrl;
 }
 
 extension TerrorismSponsorList on List<TerrorismSponsor> {
+  TerrorismSponsor? findMatchingSponsor(ProductInfo product) {
+    if (_isSponsoredByOtherRussiaSponsors(product)) {
+      final String productBrandString = product.brand.toLowerCase().trim();
+      for (final TerrorismSponsor sponsor in this) {
+        final String sponsorName = sponsor.name.toLowerCase();
+        if (productBrandString.contains(sponsorName) ||
+            _getLowerCaseBrands(sponsor).any((String b) {
+              return productBrandString.contains(b);
+            })) {
+          return sponsor;
+        }
+      }
+      return null;
+    }
+    for (final TerrorismSponsor sponsor in this) {
+      if (_isSponsoredByTerrorismSponsor(sponsor, product)) {
+        return sponsor;
+      }
+    }
+    return null;
+  }
+
   bool sponsoredBy(ProductInfo product) {
     final bool isSponsoredByOtherRussiaSponsors =
         _isSponsoredByOtherRussiaSponsors(product);

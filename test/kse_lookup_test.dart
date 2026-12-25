@@ -55,6 +55,79 @@ void main() {
     });
 
     test(
+      'parses rich company details (stats, reason, localbus, about, country)',
+      () {
+        final Map<String, Object?> json = <String, Object?>{
+          'data': <Map<String, Object?>>[
+            <String, Object?>{
+              'name': 'Mondelez',
+              'company_name': 'Mondelez',
+              'country': <String, Object?>{
+                'key': 'us',
+                'en': 'USA',
+                'uk': 'США',
+              },
+              'detailedStatus': <String, Object?>{
+                'key': 'continue',
+                'en': 'Continue Operations',
+                'uk': 'Працює далі',
+              },
+              'about': <String, Object?>{
+                'en': 'American multinational...',
+                'uk': 'Американська компанія...',
+              },
+              'localbus': <String, Object?>{
+                'en': '3 factories in RF...',
+                'uk': '3 заводи в РФ...',
+              },
+              'reason': <String, Object?>{
+                'name': 'Decision',
+                'value': <String, Object?>{
+                  'en': 'Promised...',
+                  'uk': 'Пообіцяли...',
+                },
+              },
+              'stats': <Map<String, Object?>>[
+                <String, Object?>{
+                  'statsval': <String, Object?>{'en': '2760', 'uk': '2760'},
+                  'statsname': <String, Object?>{
+                    'key': 'staff',
+                    'en': 'Staff',
+                    'uk': 'Персонал',
+                  },
+                },
+              ],
+            },
+          ],
+        };
+
+        final KseResponse response = KseResponse.fromJson(json);
+        final KseItem? item = response.data.firstOrNull;
+
+        expect(item, isNotNull);
+        expect(item?.hasDetails, isTrue);
+        expect(item?.country?.getTextForLanguage(Language.uk), equals('США'));
+        expect(
+          item?.about?.getTextForLanguage(Language.uk),
+          equals('Американська компанія...'),
+        );
+        expect(
+          item?.localbus?.getTextForLanguage(Language.uk),
+          equals('3 заводи в РФ...'),
+        );
+        expect(
+          item?.reason?.value.getTextForLanguage(Language.uk),
+          equals('Пообіцяли...'),
+        );
+        expect(item?.stats.length, equals(1));
+        expect(
+          item?.stats.first.val.getTextForLanguage(Language.uk),
+          equals('2760'),
+        );
+      },
+    );
+
+    test(
       'convertToB4UkraineUrl converts various raw paths and URLs correctly',
       () {
         expect(
@@ -222,5 +295,72 @@ void main() {
         expect(result.isCompanyTerrorismSponsor, isFalse);
       },
     );
+
+    test('fallback to russia_sponsors.json populates kseItem when barcode API '
+        'misses', () async {
+      final FakeProductInfoGateway fakeGateway = FakeProductInfoGateway(
+        offProduct: const ProductInfo(
+          barcode: '066721028365',
+          brand: 'Christie',
+          name: 'Holiday Crackers',
+        ),
+        tourismSponsors: const <TerrorismSponsor>[
+          _TestSponsor(
+            id: '1',
+            name: 'Mondelez - Nabisco',
+            brands: 'Christie, Mondelez',
+            status: 'Buying Time',
+            country: 'United States',
+            description: 'Mondelez International description...',
+            action: 'Scaling back...',
+            websiteUrl: 'https://b4ukraine.org/what-we-do/mondelez',
+          ),
+        ],
+      );
+
+      final GetProductInfoUseCase useCase = GetProductInfoUseCase(fakeGateway);
+      final ProductInfo result = await useCase.call(
+        const LocalizedCode(code: '066721028365', language: Language.uk),
+      );
+
+      expect(result.isCompanyTerrorismSponsor, isTrue);
+      expect(result.kseItem, isNotNull);
+      expect(result.kseItem?.hasDetails, isTrue);
+      expect(result.kseItem?.companyName, equals('Mondelez - Nabisco'));
+      expect(
+        result.kseItem?.about?.getTextForLanguage(Language.uk),
+        equals('Mondelez International description...'),
+      );
+    });
   });
+}
+
+class _TestSponsor implements TerrorismSponsor {
+  const _TestSponsor({
+    required this.id,
+    required this.status,
+    required this.name,
+    required this.brands,
+    this.country = '',
+    this.description = '',
+    this.action = '',
+    this.websiteUrl = '',
+  });
+
+  @override
+  final String id;
+  @override
+  final String status;
+  @override
+  final String name;
+  @override
+  final String brands;
+  @override
+  final String country;
+  @override
+  final String description;
+  @override
+  final String action;
+  @override
+  final String websiteUrl;
 }
