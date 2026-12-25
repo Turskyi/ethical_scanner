@@ -196,8 +196,7 @@ class FakeSettingsGateway implements SettingsGateway {
   @override
   Future<bool> savePrecipitationStateAsFuture(
     bool isPrecipitationFalling,
-  ) async =>
-      true;
+  ) async => true;
 
   @override
   Future<bool> saveSoundPreferenceAsFuture(bool isSoundOn) async => true;

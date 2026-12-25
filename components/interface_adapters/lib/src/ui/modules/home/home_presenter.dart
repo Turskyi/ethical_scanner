@@ -628,14 +628,14 @@ class HomePresenter extends Bloc<HomeEvent, HomeViewModel> {
           ingredients: event.ingredients,
           productName: currentState.productInfo.name,
         );
-        final AiVegetarianCheckResponse response =
-            await _checkVegetarianUseCase.call(
-          CheckVegetarianParams(
-            ingredients: ingredientsToSubmit,
-            barcode: event.barcode,
-            language: currentState.language,
-          ),
-        );
+        final AiVegetarianCheckResponse response = await _checkVegetarianUseCase
+            .call(
+              CheckVegetarianParams(
+                ingredients: ingredientsToSubmit,
+                barcode: event.barcode,
+                language: currentState.language,
+              ),
+            );
         emit(
           VegetarianCheckSuccessState(
             response: response,
