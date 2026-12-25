@@ -3,12 +3,12 @@
 enum Language {
   en(
     name: _englishLanguage,
-    isoLanguageCode: englishIsoLanguageCode,
+    isoLanguageCode: kEnglishIsoLanguageCode,
     flag: '🇬🇧',
   ),
   uk(
     name: _ukrainianLanguage,
-    isoLanguageCode: _ukrainianIsoLanguageCode,
+    isoLanguageCode: kUkrainianIsoLanguageCode,
     flag: '🇺🇦',
   );
 
@@ -27,9 +27,9 @@ enum Language {
 
   static Language fromIsoLanguageCode(String isoLanguageCode) {
     switch (isoLanguageCode.trim().toLowerCase()) {
-      case englishIsoLanguageCode:
+      case kEnglishIsoLanguageCode:
         return Language.en;
-      case _ukrainianIsoLanguageCode:
+      case kUkrainianIsoLanguageCode:
         return Language.uk;
       default:
         return Language.en;
@@ -37,7 +37,7 @@ enum Language {
   }
 }
 
-const String englishIsoLanguageCode = 'en';
-const String _ukrainianIsoLanguageCode = 'uk';
+const String kEnglishIsoLanguageCode = 'en';
+const String kUkrainianIsoLanguageCode = 'uk';
 const String _englishLanguage = 'English';
 const String _ukrainianLanguage = 'Ukrainian';

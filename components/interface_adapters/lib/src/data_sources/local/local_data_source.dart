@@ -33,7 +33,7 @@ abstract interface class LocalDataSource {
   ///
   /// - [jsonString]: The JSON string to store. This is typically obtained by
   ///   calling `jsonEncode(response.toJson())` on a successful
-  ///   [LeaveRussiaResponse] from the Leave Russia API, or the sentinel string
+  ///   [KseResponse] from the KSE Institute / Leave Russia API, or the sentinel string
   ///   `'NOT_FOUND'` to record a confirmed cache miss (no company found).
   /// - How to use: Call this method with the barcode and the serialized JSON
   ///   string (or `'NOT_FOUND'`) after querying the Leave Russia API to persist

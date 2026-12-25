@@ -117,16 +117,14 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
-    required String barcode,
-  }) async {
+  Future<KseResponse?> getLeaveRussiaInfo({required String barcode}) async {
     try {
-      final LeaveRussiaResponse? response = await _restClient
+      final KseResponse? response = await _restClient
           .getLeaveRussiaInfo(barcode: barcode)
           .timeout(const Duration(seconds: 4));
       return response;
     } catch (e) {
-      debugPrint('Leave Russia lookup failed or timed out for $barcode: $e');
+      debugPrint('KSE lookup failed or timed out for $barcode: $e');
       return null;
     }
   }

@@ -5,7 +5,7 @@ import 'package:use_cases/use_cases.dart';
 import 'fake_product_info_gateway.dart';
 
 void main() {
-  group('LeaveRussiaResponse parsing', () {
+  group('KseResponse parsing', () {
     test('parses hit response correctly', () {
       final Map<String, Object?> json = <String, Object?>{
         'data': <Map<String, Object?>>[
@@ -25,39 +25,67 @@ void main() {
         ],
       };
 
-      final LeaveRussiaResponse response = LeaveRussiaResponse.fromJson(json);
+      final KseResponse response = KseResponse.fromJson(json);
       expect(response.data.length, equals(1));
 
-      final LeaveRussiaItem? item = response.data.firstOrNull;
+      final KseItem? item = response.data.firstOrNull;
       expect(item?.displayName, equals('Ferrero'));
       expect(item?.status?.key, equals('stay'));
       expect(
         item?.companyPage?.getUrlForLanguage(Language.en),
-        equals('https://leave-russia.org/ferrero'),
+        equals('https://b4ukraine.org/what-we-do/ferrero'),
       );
       expect(
         item?.companyPage?.getUrlForLanguage(Language.uk),
-        equals('https://leave-russia.org/uk/ferrero'),
+        equals('https://b4ukraine.org/what-we-do/ferrero'),
       );
     });
 
     test('parses empty / miss response correctly', () {
       final Map<String, Object?> json = <String, Object?>{'data': <dynamic>[]};
-      final LeaveRussiaResponse response = LeaveRussiaResponse.fromJson(json);
+      final KseResponse response = KseResponse.fromJson(json);
       expect(response.data, isEmpty);
       expect(response.firstItem, isNull);
     });
 
     test('parses raw string or invalid json as miss', () {
-      final LeaveRussiaResponse response = LeaveRussiaResponse.fromJson(
-        'Nothing was found',
-      );
+      final KseResponse response = KseResponse.fromJson('Nothing was found');
       expect(response.data, isEmpty);
       expect(response.firstItem, isNull);
     });
+
+    test(
+      'convertToB4UkraineUrl converts various raw paths and URLs correctly',
+      () {
+        expect(
+          KseCompanyPage.convertToB4UkraineUrl(
+            'https://leave-russia.org/mondelez',
+          ),
+          equals('https://b4ukraine.org/what-we-do/mondelez'),
+        );
+        expect(
+          KseCompanyPage.convertToB4UkraineUrl(
+            'https://leave-russia.org/uk/mondelez',
+          ),
+          equals('https://b4ukraine.org/what-we-do/mondelez'),
+        );
+        expect(
+          KseCompanyPage.convertToB4UkraineUrl('/mondelez'),
+          equals('https://b4ukraine.org/what-we-do/mondelez'),
+        );
+        expect(
+          KseCompanyPage.convertToB4UkraineUrl('https://leave-russia.org'),
+          equals('https://b4ukraine.org/what-we-do'),
+        );
+        expect(
+          KseCompanyPage.convertToB4UkraineUrl(''),
+          equals('https://b4ukraine.org/what-we-do'),
+        );
+      },
+    );
   });
 
-  group('GetProductInfoUseCase with Leave Russia lookup', () {
+  group('GetProductInfoUseCase with KSE Institute lookup', () {
     test(
       '062020023131 drops leading 0 and maps stay status to active sponsor red',
       () async {
@@ -67,13 +95,13 @@ void main() {
             barcode: '062020023131',
             responseType: ProductResponseType.barcodeOnly,
           ),
-          leaveRussiaResponse: const LeaveRussiaResponse(
-            data: <LeaveRussiaItem>[
-              LeaveRussiaItem(
+          leaveRussiaResponse: const KseResponse(
+            data: <KseItem>[
+              KseItem(
                 name: 'Ferrero SpA',
                 companyName: 'Ferrero',
-                status: LeaveRussiaStatus(key: 'stay'),
-                companyPage: LeaveRussiaCompanyPage(
+                status: KseStatus(key: 'stay'),
+                companyPage: KseCompanyPage(
                   en: 'https://leave-russia.org/ferrero',
                 ),
               ),
@@ -96,56 +124,46 @@ void main() {
         expect(result.isCompanyTerrorismSponsor, isTrue);
         expect(
           result.leaveRussiaUrl,
-          equals('https://leave-russia.org/ferrero'),
+          equals('https://b4ukraine.org/what-we-do/ferrero'),
         );
       },
     );
 
-    test(
-      'barcode starting with 46 does NOT call Leave Russia lookup',
-      () async {
-        int callCount = 0;
-        final FakeProductInfoGateway fakeGateway = FakeProductInfoGateway(
-          offProduct: const ProductInfo(barcode: '4601234567890'),
-          onGetLeaveRussiaInfo: (String barcode, Language language) {
-            callCount++;
-          },
-        );
+    test('barcode starting with 46 does NOT call KSE lookup', () async {
+      int callCount = 0;
+      final FakeProductInfoGateway fakeGateway = FakeProductInfoGateway(
+        offProduct: const ProductInfo(barcode: '4601234567890'),
+        onGetLeaveRussiaInfo: (String barcode, Language language) {
+          callCount++;
+        },
+      );
 
-        final GetProductInfoUseCase useCase = GetProductInfoUseCase(
-          fakeGateway,
-        );
-        final ProductInfo result = await useCase.call(
-          const LocalizedCode(code: '4601234567890', language: Language.en),
-        );
+      final GetProductInfoUseCase useCase = GetProductInfoUseCase(fakeGateway);
+      final ProductInfo result = await useCase.call(
+        const LocalizedCode(code: '4601234567890', language: Language.en),
+      );
 
-        expect(callCount, equals(0));
-        expect(result.isFromRussia, isTrue);
-      },
-    );
+      expect(callCount, equals(0));
+      expect(result.isFromRussia, isTrue);
+    });
 
-    test(
-      'barcode starting with 481 does NOT call Leave Russia lookup',
-      () async {
-        int callCount = 0;
-        final FakeProductInfoGateway fakeGateway = FakeProductInfoGateway(
-          offProduct: const ProductInfo(barcode: '4810123456789'),
-          onGetLeaveRussiaInfo: (String barcode, Language language) {
-            callCount++;
-          },
-        );
+    test('barcode starting with 481 does NOT call KSE lookup', () async {
+      int callCount = 0;
+      final FakeProductInfoGateway fakeGateway = FakeProductInfoGateway(
+        offProduct: const ProductInfo(barcode: '4810123456789'),
+        onGetLeaveRussiaInfo: (String barcode, Language language) {
+          callCount++;
+        },
+      );
 
-        final GetProductInfoUseCase useCase = GetProductInfoUseCase(
-          fakeGateway,
-        );
-        final ProductInfo result = await useCase.call(
-          const LocalizedCode(code: '4810123456789', language: Language.en),
-        );
+      final GetProductInfoUseCase useCase = GetProductInfoUseCase(fakeGateway);
+      final ProductInfo result = await useCase.call(
+        const LocalizedCode(code: '4810123456789', language: Language.en),
+      );
 
-        expect(callCount, equals(0));
-        expect(result.isFromBelarus, isTrue);
-      },
-    );
+      expect(callCount, equals(0));
+      expect(result.isFromBelarus, isTrue);
+    });
 
     test('exited or leave status is not marked red and allows OFF vegetarian '
         'to turn green', () async {
@@ -155,13 +173,13 @@ void main() {
           brand: 'Danone',
           vegetarian: Vegetarian.positive,
         ),
-        leaveRussiaResponse: const LeaveRussiaResponse(
-          data: <LeaveRussiaItem>[
-            LeaveRussiaItem(
+        leaveRussiaResponse: const KseResponse(
+          data: <KseItem>[
+            KseItem(
               name: 'Danone',
               companyName: 'Danone',
-              status: LeaveRussiaStatus(key: 'exited'),
-              companyPage: LeaveRussiaCompanyPage(
+              status: KseStatus(key: 'exited'),
+              companyPage: KseCompanyPage(
                 en: 'https://leave-russia.org/danone',
               ),
             ),
@@ -175,7 +193,10 @@ void main() {
       );
 
       expect(result.isCompanyTerrorismSponsor, isFalse);
-      expect(result.leaveRussiaUrl, equals('https://leave-russia.org/danone'));
+      expect(
+        result.leaveRussiaUrl,
+        equals('https://b4ukraine.org/what-we-do/danone'),
+      );
       expect(result.isVegetarian, isTrue);
     });
 

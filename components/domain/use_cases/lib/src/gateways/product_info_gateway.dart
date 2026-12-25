@@ -38,7 +38,7 @@ abstract interface class ProductInfoGateway {
   /// }
   /// ```
   /// or `"Nothing was found"`.
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
+  Future<KseResponse?> getLeaveRussiaInfo({
     required String barcode,
     required Language language,
   });

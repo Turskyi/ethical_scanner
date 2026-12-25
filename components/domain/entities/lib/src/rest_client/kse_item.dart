@@ -1,34 +1,38 @@
-import 'leave_russia_company_page.dart';
-import 'leave_russia_status.dart';
+import 'kse_company_page.dart';
+import 'kse_status.dart';
 
-class LeaveRussiaItem {
-  const LeaveRussiaItem({
+class KseItem {
+  const KseItem({
     this.name = '',
     this.companyName = '',
     this.status,
     this.companyPage,
   });
 
-  factory LeaveRussiaItem.fromJson(Object? json) {
+  factory KseItem.fromJson(Object? json) {
     final Map<String, Object?> map = json is Map<String, Object?>
         ? json
         : const <String, Object?>{};
-    return LeaveRussiaItem(
-      name: map[_nameJsonKey] as String? ?? '',
-      companyName: map[_companyNameJsonKey] as String? ?? '',
-      status: map[_statusJsonKey] is Map<String, Object?>
-          ? LeaveRussiaStatus.fromJson(map[_statusJsonKey])
+    final Object? nameVal = map[_nameJsonKey];
+    final Object? companyNameVal = map[_companyNameJsonKey];
+    final Object? statusVal = map[_statusJsonKey];
+    final Object? companyPageVal = map[_companyPageJsonKey];
+    return KseItem(
+      name: nameVal is String ? nameVal : '',
+      companyName: companyNameVal is String ? companyNameVal : '',
+      status: statusVal is Map<String, Object?>
+          ? KseStatus.fromJson(statusVal)
           : null,
-      companyPage: map[_companyPageJsonKey] is Map<String, Object?>
-          ? LeaveRussiaCompanyPage.fromJson(map[_companyPageJsonKey])
+      companyPage: companyPageVal is Map<String, Object?>
+          ? KseCompanyPage.fromJson(companyPageVal)
           : null,
     );
   }
 
   final String name;
   final String companyName;
-  final LeaveRussiaStatus? status;
-  final LeaveRussiaCompanyPage? companyPage;
+  final KseStatus? status;
+  final KseCompanyPage? companyPage;
 
   static const String _nameJsonKey = 'name';
   static const String _companyNameJsonKey = 'company_name';
@@ -38,8 +42,8 @@ class LeaveRussiaItem {
   String get displayName => companyName.isNotEmpty ? companyName : name;
 
   Map<String, Object?> toJson() {
-    final LeaveRussiaStatus? currentStatus = status;
-    final LeaveRussiaCompanyPage? currentPage = companyPage;
+    final KseStatus? currentStatus = status;
+    final KseCompanyPage? currentPage = companyPage;
 
     return <String, Object?>{
       _nameJsonKey: name,

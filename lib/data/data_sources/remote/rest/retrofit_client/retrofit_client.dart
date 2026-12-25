@@ -28,7 +28,7 @@ abstract class RetrofitClient implements RestClient {
 
   @override
   @GET('${constants.leaveRussiaBaseUrl}ean13_search')
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
+  Future<KseResponse?> getLeaveRussiaInfo({
     @Query('ean13') required String barcode,
   });
 }

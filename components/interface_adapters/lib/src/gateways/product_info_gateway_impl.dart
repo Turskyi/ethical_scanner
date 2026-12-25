@@ -142,30 +142,29 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
   }
 
   @override
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
+  Future<KseResponse?> getLeaveRussiaInfo({
     required String barcode,
     required Language language,
   }) async {
     final String? cached = _localDataSource.getLeaveRussiaCache(barcode);
     if (cached != null) {
-      if (cached == LeaveRussiaResponse.cacheMissSentinel) {
-        return const LeaveRussiaResponse(data: <LeaveRussiaItem>[]);
+      if (cached == KseResponse.cacheMissSentinel) {
+        return const KseResponse(data: <KseItem>[]);
       } else {
         try {
           final Object? decoded = jsonDecode(cached);
           if (decoded is Map<String, Object?>) {
-            return LeaveRussiaResponse.fromJson(decoded);
+            return KseResponse.fromJson(decoded);
           }
         } catch (e) {
-          debugPrint(
-            'Failed to decode cached Leave Russia info for $barcode: $e',
-          );
+          debugPrint('Failed to decode cached KSE info for $barcode: $e');
         }
       }
     }
 
-    final LeaveRussiaResponse? response = await _remoteDataSource
-        .getLeaveRussiaInfo(barcode: barcode);
+    final KseResponse? response = await _remoteDataSource.getLeaveRussiaInfo(
+      barcode: barcode,
+    );
 
     if (response != null) {
       if (response.data.isNotEmpty) {
@@ -176,7 +175,7 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
       } else {
         await _localDataSource.saveLeaveRussiaCache(
           barcode: barcode,
-          jsonString: LeaveRussiaResponse.cacheMissSentinel,
+          jsonString: KseResponse.cacheMissSentinel,
         );
       }
       return response;

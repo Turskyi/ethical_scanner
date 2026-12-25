@@ -38,7 +38,7 @@ abstract interface class RemoteDataSource {
   /// }
   /// ```
   /// or `"Nothing was found"`.
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({required String barcode});
+  Future<KseResponse?> getLeaveRussiaInfo({required String barcode});
 
   Future<String> getIngredientsText(LocalizedCode barcode);
 

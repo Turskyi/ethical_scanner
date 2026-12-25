@@ -24,7 +24,7 @@ class GetProductInfoUseCase
       final String searchCode = code.startsWith('0') ? code.substring(1) : code;
 
       // Step 2: Call the barcode endpoint, using the cache.
-      LeaveRussiaResponse? leaveRussiaResponse;
+      KseResponse? leaveRussiaResponse;
       try {
         leaveRussiaResponse = await _productInfoGateway.getLeaveRussiaInfo(
           barcode: searchCode,
@@ -34,8 +34,7 @@ class GetProductInfoUseCase
         leaveRussiaResponse = null;
       }
 
-      final LeaveRussiaItem? leaveRussiaCompanyRecord =
-          leaveRussiaResponse?.firstItem;
+      final KseItem? leaveRussiaCompanyRecord = leaveRussiaResponse?.firstItem;
 
       // Step 5: On timeout, error, or "Nothing was found": run current Open
       // Food Facts plus Yale-list path unchanged.
