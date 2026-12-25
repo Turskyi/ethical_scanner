@@ -202,10 +202,7 @@ class _HomeViewState extends State<ScanView> {
                                         onPressed: _toggleTorch,
                                       );
                                     case TorchState.unavailable:
-                                      return const Icon(
-                                        Icons.no_flash,
-                                        color: Colors.grey,
-                                      );
+                                      return const SizedBox.shrink();
                                   }
                                 },
                           ),
