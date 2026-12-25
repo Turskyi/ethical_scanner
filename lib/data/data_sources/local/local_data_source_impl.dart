@@ -35,7 +35,9 @@ class LocalDataSourceImpl implements LocalDataSource {
   /// https://gs1.se/en/guides/documentation/code-lists/t3784-country-code/
   @override
   String getGs1CountryFromBarcode(String barcode) {
-    // List of countries with corresponding barcode prefixes.
+    // Prefixes are kept as Strings rather than integers to preserve leading
+    // zeros (e.g., '0', '000', '012') and avoid collisions or loss of precision
+    // across 1-, 2-, and 3-digit variable-length GS1 prefix lookups.
     final Map<String, String> countryCodeMap = <String, String>{
       '0': 'USA / Canada',
       // '000' covers both the US and Canada due to the historical
