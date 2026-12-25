@@ -62,6 +62,9 @@ void main() async {
   final HomeWidgetNavigationService homeWidgetService =
       HomeWidgetNavigationService(navigatorKey: navigatorKey);
   homeWidgetService.initialize();
+  HomeWidgetNavigationService.updateWidgetLanguage(
+    initialLanguage.isoLanguageCode,
+  );
 
   runApp(
     App.factory(

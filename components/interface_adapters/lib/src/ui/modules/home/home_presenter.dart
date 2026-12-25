@@ -613,44 +613,92 @@ class HomePresenter extends Bloc<HomeEvent, HomeViewModel> {
     CheckVegetarianWithAiEvent event,
     Emitter<HomeViewModel> emit,
   ) async {
-    if (state is LoadedProductInfoState) {
-      final LoadedProductInfoState current = state as LoadedProductInfoState;
+    final HomeViewModel currentState = state;
+    if (currentState is LoadedProductInfoState) {
       emit(
         AnalyzingIngredientsState(
-          language: current.language,
-          productInfoMap: current.productInfoMap,
-          productInfo: current.productInfo,
-          isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+          language: currentState.language,
+          productInfoMap: currentState.productInfoMap,
+          productInfo: currentState.productInfo,
+          isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
         ),
       );
       try {
+        final String ingredientsToSubmit = _getPrintableIngredientsText(
+          ingredients: event.ingredients,
+          productName: currentState.productInfo.name,
+        );
         final AiVegetarianCheckResponse response = await _checkVegetarianUseCase
             .call(
               CheckVegetarianParams(
-                ingredients: event.ingredients,
+                ingredients: ingredientsToSubmit,
                 barcode: event.barcode,
-                language: current.language,
+                language: currentState.language,
               ),
             );
         emit(
           VegetarianCheckSuccessState(
             response: response,
-            language: current.language,
-            productInfoMap: current.productInfoMap,
-            productInfo: current.productInfo,
-            isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+            language: currentState.language,
+            productInfoMap: currentState.productInfoMap,
+            productInfo: currentState.productInfo,
+            isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
           ),
         );
       } catch (error) {
         emit(
           ActionErrorState(
             errorMessage: '$error',
-            language: current.language,
-            productInfoMap: current.productInfoMap,
-            productInfo: current.productInfo,
-            isSeasonalEffectEnabled: current.isSeasonalEffectEnabled,
+            language: currentState.language,
+            productInfoMap: currentState.productInfoMap,
+            productInfo: currentState.productInfo,
+            isSeasonalEffectEnabled: currentState.isSeasonalEffectEnabled,
           ),
         );
+      }
+    }
+  }
+
+  String _getPrintableIngredientsText({
+    required String ingredients,
+    required String productName,
+  }) {
+    String translated = ingredients;
+    for (final MapEntry<String, String> entry in _emojiToWordMap.entries) {
+      if (translated.contains(entry.key)) {
+        translated = translated.replaceAll(entry.key, ' ${entry.value} ');
+      }
+    }
+
+    final RegExp emojiRegex = RegExp(
+      '[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
+      unicode: true,
+    );
+    final RegExp letterOrDigitRegex = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+    final String cleanedIngredients = translated
+        .replaceAll(emojiRegex, '')
+        .replaceAll(RegExp(r'\s+,\s*'), ', ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    if (letterOrDigitRegex.hasMatch(cleanedIngredients)) {
+      return cleanedIngredients;
+    } else {
+      final String cleanedProductName = productName
+          .replaceAll(emojiRegex, '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      if (letterOrDigitRegex.hasMatch(cleanedProductName)) {
+        return cleanedProductName;
+      } else {
+        if (cleanedIngredients.isNotEmpty) {
+          return cleanedIngredients;
+        } else if (cleanedProductName.isNotEmpty) {
+          return cleanedProductName;
+        } else {
+          return ingredients;
+        }
       }
     }
   }
@@ -915,3 +963,144 @@ class HomePresenter extends Bloc<HomeEvent, HomeViewModel> {
     }
   }
 }
+
+const Map<String, String> _emojiToWordMap = <String, String>{
+  '🍍': 'pineapple',
+  '🍎': 'apple',
+  '🍏': 'green apple',
+  '🍐': 'pear',
+  '🍑': 'peach',
+  '🍒': 'cherries',
+  '🍓': 'strawberry',
+  '🫐': 'blueberries',
+  '🥝': 'kiwi',
+  '🍇': 'grapes',
+  '🍈': 'melon',
+  '🍉': 'watermelon',
+  '🍊': 'orange',
+  '🍋': 'lemon',
+  '🍌': 'banana',
+  '🥭': 'mango',
+  '🍅': 'tomato',
+  '🫒': 'olive',
+  '🥥': 'coconut',
+  '🥑': 'avocado',
+  '🍆': 'eggplant',
+  '🥔': 'potato',
+  '🥕': 'carrot',
+  '🌽': 'corn',
+  '🌶️': 'chili pepper',
+  '🌶': 'chili pepper',
+  '🫑': 'bell pepper',
+  '🥒': 'cucumber',
+  '🥬': 'leafy green',
+  '🥦': 'broccoli',
+  '🧄': 'garlic',
+  '🧅': 'onion',
+  '🍄': 'mushroom',
+  '🥜': 'peanut',
+  '🌰': 'chestnut',
+  '🍞': 'bread',
+  '🥐': 'croissant',
+  '🥖': 'baguette',
+  '🫓': 'flatbread',
+  '🥨': 'pretzel',
+  '🥯': 'bagel',
+  '🥞': 'pancake',
+  '🧇': 'waffle',
+  '🧀': 'cheese',
+  '🍖': 'meat',
+  '🍗': 'poultry',
+  '🥩': 'meat',
+  '🥓': 'bacon',
+  '🍔': 'hamburger',
+  '🍟': 'fries',
+  '🍕': 'pizza',
+  '🌭': 'hot dog',
+  '🥪': 'sandwich',
+  '🌮': 'taco',
+  '🌯': 'burrito',
+  '🫔': 'tamale',
+  '🥙': 'flatbread',
+  '🧆': 'falafel',
+  '🥚': 'egg',
+  '🍳': 'egg',
+  '🥘': 'stew',
+  '🍲': 'soup',
+  '🫕': 'fondue',
+  '🥣': 'cereal',
+  '🥗': 'salad',
+  '🍿': 'popcorn',
+  '🧈': 'butter',
+  '🧂': 'salt',
+  '🥫': 'canned food',
+  '🍱': 'bento',
+  '🍘': 'rice cracker',
+  '🍙': 'rice ball',
+  '🍚': 'rice',
+  '🍛': 'curry',
+  '🍜': 'noodles',
+  '🍝': 'pasta',
+  '🍠': 'sweet potato',
+  '🍢': 'oden',
+  '🍣': 'sushi',
+  '🍤': 'shrimp',
+  '🍥': 'fish cake',
+  '🥮': 'mooncake',
+  '🍡': 'dango',
+  '🥟': 'dumpling',
+  '🥠': 'fortune cookie',
+  '🥡': 'takeout',
+  '🦪': 'oyster',
+  '🍦': 'ice cream',
+  '🍧': 'shaved ice',
+  '🍨': 'ice cream',
+  '🍩': 'donut',
+  '🍪': 'cookie',
+  '🎂': 'cake',
+  '🍰': 'cake',
+  '🧁': 'cupcake',
+  '🥧': 'pie',
+  '🍫': 'chocolate',
+  '🍬': 'candy',
+  '🍭': 'lollipop',
+  '🍮': 'custard',
+  '🍯': 'honey',
+  '🍼': 'milk',
+  '🥛': 'milk',
+  '☕': 'coffee',
+  '🫖': 'tea',
+  '🍵': 'green tea',
+  '🍶': 'sake',
+  '🍾': 'champagne',
+  '🍷': 'wine',
+  '🍸': 'cocktail',
+  '🍹': 'tropical drink',
+  '🍺': 'beer',
+  '🍻': 'beer',
+  '🥂': 'champagne',
+  '🥃': 'whiskey',
+  '🥤': 'soda',
+  '🧋': 'boba tea',
+  '🧃': 'juice',
+  '🧉': 'mate',
+  '🧊': 'ice',
+  '🌾': 'grain',
+  '🌿': 'herb',
+  '☘️': 'clover',
+  '☘': 'clover',
+  '🍀': 'clover',
+  '🐟': 'fish',
+  '🐠': 'fish',
+  '🐡': 'fish',
+  '🦐': 'shrimp',
+  '🦑': 'squid',
+  '🦞': 'lobster',
+  '🦀': 'crab',
+  '🐮': 'beef',
+  '🐷': 'pork',
+  '🐔': 'chicken',
+  '🐑': 'lamb',
+  '🦃': 'turkey',
+  '🦆': 'duck',
+};

@@ -13,39 +13,38 @@ void main() {
       localDataSource = MockLocalDataSourceImpl();
     });
 
-    test('getGs1CountryFromBarcode should return the correct GS1 country', () {
-      // Test cases with known barcode prefixes and expected GS1 countries
-      final Map<String, String> testCases = <String, String>{
-        '0001234567890': 'United States and Canada',
-        '0571234567890': 'United States',
-        '0611234567890': 'United States',
-        '0641234567890': 'United States',
-        '0861234567890': 'United States',
-        '1251234567890': 'United States',
-        '7621234567890': 'Switzerland and Liechtenstein',
-      };
-
-      testCases.forEach((String barcode, String expectedCountry) {
-        final String result = localDataSource.getGs1CountryFromBarcode(barcode);
-        expect(result, equals(expectedCountry));
-      });
-    });
-
     test(
-      'getIsoCountryCodesFromBarcode should return expected IsoCountry sets',
+      'getGs1IsoCountriesFromBarcode should return expected IsoCountry sets',
       () {
-        expect(
-          localDataSource.getIsoCountryCodesFromBarcode('0001234567890'),
-          equals(<IsoCountry>{IsoCountry.unitedStates, IsoCountry.canada}),
-        );
-        expect(
-          localDataSource.getIsoCountryCodesFromBarcode('4821234567890'),
-          equals(<IsoCountry>{IsoCountry.ukraine}),
-        );
-        expect(
-          localDataSource.getIsoCountryCodesFromBarcode('6261234567890'),
-          equals(<IsoCountry>{IsoCountry.iran}),
-        );
+        final Map<String, Set<IsoCountry>> testCases =
+            <String, Set<IsoCountry>>{
+              '0001234567890': <IsoCountry>{
+                IsoCountry.unitedStates,
+                IsoCountry.canada,
+              },
+              '0571234567890': <IsoCountry>{IsoCountry.unitedStates},
+              '4821234567890': <IsoCountry>{IsoCountry.ukraine},
+              '5701234567890': <IsoCountry>{
+                IsoCountry.denmark,
+                IsoCountry.faroeIslands,
+                IsoCountry.greenland,
+              },
+              '7621234567890': <IsoCountry>{
+                IsoCountry.switzerland,
+                IsoCountry.liechtenstein,
+              },
+              '8001234567890': <IsoCountry>{
+                IsoCountry.italy,
+                IsoCountry.sanMarino,
+                IsoCountry.vaticanCity,
+              },
+            };
+
+        testCases.forEach((String barcode, Set<IsoCountry> expectedCountries) {
+          final Set<IsoCountry> result = localDataSource
+              .getGs1IsoCountriesFromBarcode(barcode);
+          expect(result, equals(expectedCountries));
+        });
       },
     );
 

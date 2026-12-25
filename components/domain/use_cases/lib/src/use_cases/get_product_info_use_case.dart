@@ -24,7 +24,7 @@ class GetProductInfoUseCase
       final String searchCode = code.startsWith('0') ? code.substring(1) : code;
 
       // Step 2: Call the barcode endpoint, using the cache.
-      LeaveRussiaResponse? leaveRussiaResponse;
+      KseResponse? leaveRussiaResponse;
       try {
         leaveRussiaResponse = await _productInfoGateway.getLeaveRussiaInfo(
           barcode: searchCode,
@@ -34,21 +34,19 @@ class GetProductInfoUseCase
         leaveRussiaResponse = null;
       }
 
-      final LeaveRussiaItem? leaveRussiaCompanyRecord =
-          leaveRussiaResponse?.firstItem;
+      final KseItem? kseCompanyRecord = leaveRussiaResponse?.firstItem;
 
       // Step 5: On timeout, error, or "Nothing was found": run current Open
       // Food Facts plus Yale-list path unchanged.
-      if (leaveRussiaCompanyRecord == null) {
+      if (kseCompanyRecord == null) {
         return _getStandardProductInfo(barcode);
       } else {
         final String companyUrl =
-            leaveRussiaCompanyRecord.companyPage?.getUrlForLanguage(language) ??
-            '';
-        final String companyBrand = leaveRussiaCompanyRecord.displayName;
+            kseCompanyRecord.companyPage?.getUrlForLanguage(language) ?? '';
+        final String companyBrand = kseCompanyRecord.displayName;
 
         // Step 3: If status.key is stay:
-        if (leaveRussiaCompanyRecord.status?.isStay == true) {
+        if (kseCompanyRecord.status?.isStay == true) {
           // Set the company as an active sponsor using the existing flag.
           // Use their name as the brand. Do not look that name up again in the
           // Yale JSON.
@@ -61,12 +59,13 @@ class GetProductInfoUseCase
 
           return offProduct.copyWith(
             brand: finalBrand,
-            isCompanyTerrorismSponsor: leaveRussiaCompanyRecord.status?.isStay,
+            isCompanyTerrorismSponsor: kseCompanyRecord.status?.isStay,
             leaveRussiaUrl: companyUrl,
+            kseItem: kseCompanyRecord,
           );
         } else {
           // Step 4: If status.key is leave or exited:
-          if (leaveRussiaCompanyRecord.status?.isLeavingOrExited == true) {
+          if (kseCompanyRecord.status?.isLeavingOrExited == true) {
             // Do not set the sponsor flag. Still keep their company-page URL.
             // Then run Open Food Facts as today, so vegetarian or vegan can
             // make the product green.
@@ -80,9 +79,9 @@ class GetProductInfoUseCase
 
             return offProduct.copyWith(
               brand: finalBrand,
-              isCompanyTerrorismSponsor:
-                  leaveRussiaCompanyRecord.status?.isStay,
+              isCompanyTerrorismSponsor: kseCompanyRecord.status?.isStay,
               leaveRussiaUrl: companyUrl,
+              kseItem: kseCompanyRecord,
             );
           }
         }
@@ -108,9 +107,50 @@ class GetProductInfoUseCase
       try {
         final List<TerrorismSponsor> terrorismSponsors =
             await _productInfoGateway.getTerrorismSponsors();
-        return product.copyWith(
-          isCompanyTerrorismSponsor: terrorismSponsors.sponsoredBy(product),
-        );
+        final bool isSponsor = terrorismSponsors.sponsoredBy(product);
+        if (isSponsor) {
+          final TerrorismSponsor? matchingSponsor = terrorismSponsors
+              .findMatchingSponsor(product);
+          if (matchingSponsor != null) {
+            final KseItem fallbackKseItem = KseItem(
+              name: matchingSponsor.name,
+              companyName: matchingSponsor.name,
+              status: KseStatus(
+                key: matchingSponsor.status,
+                en: matchingSponsor.status,
+                uk: matchingSponsor.status,
+              ),
+              country: KseLocalizedText(
+                en: matchingSponsor.country,
+                uk: matchingSponsor.country,
+              ),
+              detailedStatus: KseLocalizedText(
+                en: matchingSponsor.status,
+                uk: matchingSponsor.status,
+              ),
+              about: KseLocalizedText(
+                en: matchingSponsor.description,
+                uk: matchingSponsor.description,
+              ),
+              localbus: KseLocalizedText(
+                en: matchingSponsor.action,
+                uk: matchingSponsor.action,
+              ),
+              companyPage: KseCompanyPage(
+                en: matchingSponsor.websiteUrl,
+                uk: matchingSponsor.websiteUrl,
+              ),
+            );
+
+            return product.copyWith(
+              isCompanyTerrorismSponsor: true,
+              kseItem: fallbackKseItem,
+              leaveRussiaUrl: matchingSponsor.websiteUrl,
+            );
+          }
+          return product.copyWith(isCompanyTerrorismSponsor: true);
+        }
+        return product;
       } catch (_) {
         return product;
       }

@@ -28,7 +28,7 @@ buildscript {
 
     dependencies {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.android.tools.build:gradle:9.5.2'
+        classpath 'com.android.tools.build:gradle:9.5.3'
         classpath 'com.google.gms:google-services:4.6.0'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
     }
@@ -60,40 +60,55 @@ subprojects {
                 } else {
                     project.android.namespace = "dev.flutter.plugins.${project.name.replaceAll('-', '_')}"
                 }
-                project.logger.info("Project ${project.name}: Set namespace to '${project.android.namespace}'")
+                project.logger.info(
+                        "Project ${project.name}: Set namespace to '${project.android.namespace}'",
+                )
             }
 
             // Compile SDK version logic
             def targetCompileSdk = 37 // As required by the dependencies
-            def currentCompileSdkValue = project.android.getProperties().get('compileSdkVersion')
+            def currentCompileSdkValue = project.android.getProperties().get(
+                    'compileSdkVersion',
+            )
 
             if (currentCompileSdkValue != null) {
                 def currentCompileSdkInt = -1
                 if (currentCompileSdkValue instanceof String && currentCompileSdkValue.startsWith("android-")) {
                     try {
-                        currentCompileSdkInt = currentCompileSdkValue.substring("android-".length()).toBigDecimal().toInteger()
-                    } catch (Exception ignored) {}
+                        currentCompileSdkInt = currentCompileSdkValue.substring(
+                                "android-".length(),
+                        ).toBigDecimal().toInteger()
+                    } catch (Exception ignored) {
+                    }
                 } else if (currentCompileSdkValue instanceof Number) {
                     currentCompileSdkInt = currentCompileSdkValue.intValue()
                 } else if (currentCompileSdkValue instanceof String) {
                     try {
                         currentCompileSdkInt = currentCompileSdkValue.toBigDecimal().toInteger()
                     } catch (Exception ignored) {
-                        project.logger.warn("Project ${project.name}: Could not parse compileSdkVersion '''${currentCompileSdkValue}'''. Skipping override for this project.")
+                        project.logger.warn(
+                                "Project ${project.name}: Could not parse compileSdkVersion '''${currentCompileSdkValue}'''. Skipping override for this project.",
+                        )
                         // Potentially return from closure or handle error appropriately
                     }
                 } else {
-                    project.logger.warn("Project ${project.name}: Unknown compileSdkVersion format '''${currentCompileSdkValue}'''. Skipping override for this project.")
+                    project.logger.warn(
+                            "Project ${project.name}: Unknown compileSdkVersion format '''${currentCompileSdkValue}'''. Skipping override for this project.",
+                    )
                 }
 
                 if (currentCompileSdkInt != -1 && currentCompileSdkInt < targetCompileSdk) {
                     project.android.compileSdkVersion = targetCompileSdk
-                    project.logger.warn("Project ${project.name}: Overriding compileSdkVersion from ${currentCompileSdkValue} to ${targetCompileSdk}")
+                    project.logger.warn(
+                            "Project ${project.name}: Overriding compileSdkVersion from ${currentCompileSdkValue} to ${targetCompileSdk}",
+                    )
                 }
             } else {
                 // If compileSdkVersion is not defined at all for the subproject
                 project.android.compileSdkVersion = targetCompileSdk
-                project.logger.warn("Project ${project.name}: Setting compileSdkVersion to ${targetCompileSdk} as it was not previously defined.")
+                project.logger.warn(
+                        "Project ${project.name}: Setting compileSdkVersion to ${targetCompileSdk} as it was not previously defined.",
+                )
             }
         }
     }

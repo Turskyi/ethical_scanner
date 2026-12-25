@@ -10,12 +10,10 @@
   "ok": "ОК",
   "success": "Успіх",
   "error": "Помилка",
-
   "languages": {
     "en": "Англійська",
     "uk": "Українська"
   },
-
   "feedback_type": "Тип відгуку",
   "rating": "Рейтинг",
   "app_id": "Ідентифікатор застосунку",
@@ -95,7 +93,15 @@
     "error_colon": "Помилка: ",
     "still_operating": "{brand} досі працює в Росії.",
     "still_operating_unnamed": "Ця компанія досі працює в Росії.",
-    "leave_russia": "Leave Russia (Kyiv School of Economics)",
+    "leave_russia": "Київська школа економіки",
+    "kse_details": {
+      "title": "Дані Київської школи економіки",
+      "stats_title": "Статистика в РФ",
+      "reason_title": "Причина внесення",
+      "localbus_title": "Діяльність у РФ",
+      "about_title": "Про компанію",
+      "open_source": "Джерело на B4Ukraine"
+    },
     "yale_list": "Список Yale",
     "initial_book_code_description": "Початковий {eanPrefix} у цьому штрих-коді є книжковим EAN-префіксом, що вказує на те, що це книга. Префікс {eanPrefix} у цьому випадку призначено для англійської мови, але він не вказує на конкретну країну.",
     "russian": "російськe",

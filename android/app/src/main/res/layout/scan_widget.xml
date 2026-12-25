@@ -32,12 +32,14 @@
         android:orientation="vertical">
 
         <ImageView
+            android:id="@+id/image_scan"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/scan_a_product"
             android:src="@drawable/ic_barcode_reader" />
 
         <TextView
+            android:id="@+id/text_scan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"

@@ -1,14 +1,19 @@
-class LeaveRussiaStatus {
-  const LeaveRussiaStatus({this.key = '', this.en = '', this.uk = ''});
+import 'package:entities/src/enums/language.dart';
 
-  factory LeaveRussiaStatus.fromJson(Object? json) {
+class KseStatus {
+  const KseStatus({this.key = '', this.en = '', this.uk = ''});
+
+  factory KseStatus.fromJson(Object? json) {
     final Map<String, Object?> map = json is Map<String, Object?>
         ? json
         : const <String, Object?>{};
-    return LeaveRussiaStatus(
-      key: map[_keyJsonKey] as String? ?? '',
-      en: map[_enJsonKey] as String? ?? '',
-      uk: map[_ukJsonKey] as String? ?? '',
+    final Object? keyVal = map[_keyJsonKey];
+    final Object? enVal = map[_enJsonKey];
+    final Object? ukVal = map[_ukJsonKey];
+    return KseStatus(
+      key: keyVal is String ? keyVal : '',
+      en: enVal is String ? enVal : '',
+      uk: ukVal is String ? ukVal : '',
     );
   }
 
@@ -21,8 +26,8 @@ class LeaveRussiaStatus {
   static const String exitedKey = 'exited';
 
   static const String _keyJsonKey = 'key';
-  static const String _enJsonKey = 'en';
-  static const String _ukJsonKey = 'uk';
+  static const String _enJsonKey = kEnglishIsoLanguageCode;
+  static const String _ukJsonKey = kUkrainianIsoLanguageCode;
 
   bool get isStay => key.toLowerCase().trim() == stayKey;
   bool get isLeave => key.toLowerCase().trim() == leaveKey;

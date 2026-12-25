@@ -8,6 +8,6 @@ class SaveLanguageUseCase implements UseCase<Future<bool>, String> {
 
   @override
   Future<bool> call([
-    String languageIsoCode = language.englishIsoLanguageCode,
+    String languageIsoCode = language.kEnglishIsoLanguageCode,
   ]) => _settingsGateway.saveLanguageIsoCodeAsFuture(languageIsoCode);
 }

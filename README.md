@@ -12,11 +12,12 @@
 
 # Ethical Scanner
 
-**Ethical Scanner** is a Flutter project for building Android and iOS mobile
+**Ethical Scanner** is a Flutter project for building macOS, Android and iOS
 apps that scans the barcode of a product and tells you if the product meets
-your ethical standards.
+basic ethical standards.
 
-The app checks product barcodes against verified corporate responsibility and boycott lists to help you make informed purchasing decisions.
+The app checks product barcodes against verified corporate responsibility to
+help you make informed purchasing decisions.
 
 The app uses the data from various sources, such as
 
@@ -27,6 +28,8 @@ The app uses the data from various sources, such as
 - [European Parliament](https://www.europarl.europa.eu/delegations/en/recognising-the-russian-federation-as-a-/product-details/20221124DPU34521).
 - [NATO Parliamentary Assembly](https://www.nato-pa.int/download-file?filename=/sites/default/files/2022-11/RESOLUTION%20479%20-%20%20NATO%20POST%20MADRID%20.pdf)
 - [The Sejm of the Republic of Poland](https://www.sejm.gov.pl/media9.nsf/files/ASEA-CM5N53/%24File/Resolution%20on%20the%20recognition%20of%20the%20Russian%20Federation%20as%20a%20state%20supporting%20terrorism.pdf)
+- [B4Ukraine](https://b4ukraine.org);
+- [Kyiv School of Economics](https://institute.kse.ua/selfsanctions-leaverussia/)
 
 The app aims to help you shop with confidence and conscience. For more
 information, please visit the project website at

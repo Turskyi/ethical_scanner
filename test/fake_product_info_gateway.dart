@@ -11,14 +11,14 @@ class FakeProductInfoGateway implements ProductInfoGateway {
   });
 
   final ProductInfo? offProduct;
-  final LeaveRussiaResponse? leaveRussiaResponse;
+  final KseResponse? leaveRussiaResponse;
   final List<TerrorismSponsor> tourismSponsors;
   final bool shouldThrowLeaveRussiaError;
   final void Function(String barcode, Language language)? onGetLeaveRussiaInfo;
 
   FakeProductInfoGateway copyWith({
     ProductInfo? offProduct,
-    LeaveRussiaResponse? leaveRussiaResponse,
+    KseResponse? leaveRussiaResponse,
     List<TerrorismSponsor>? tourismSponsors,
     bool? shouldThrowLeaveRussiaError,
     void Function(String barcode, Language language)? onGetLeaveRussiaInfo,
@@ -45,7 +45,7 @@ class FakeProductInfoGateway implements ProductInfoGateway {
   }
 
   @override
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
+  Future<KseResponse?> getLeaveRussiaInfo({
     required String barcode,
     required Language language,
   }) async {

@@ -61,4 +61,16 @@ class RussiaSponsorResponse implements TerrorismSponsor {
 
   @override
   String get brands => fields.brands;
+
+  @override
+  String get country => fields.country ?? '';
+
+  @override
+  String get description => fields.description ?? '';
+
+  @override
+  String get action => fields.action ?? '';
+
+  @override
+  String get websiteUrl => fields.websiteUrl ?? fields.linkToAnnouncement ?? '';
 }

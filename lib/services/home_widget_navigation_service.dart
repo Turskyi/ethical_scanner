@@ -16,6 +16,47 @@ class HomeWidgetNavigationService {
 
   static const String _expectedScheme = 'ethicalscanner';
   static const String _expectedHost = 'scan';
+  static const String _groupId = 'group.com.turskyi.ethicalScanner';
+  static const String kEthicalScannerWidgetName = 'EthicalScannerWidget';
+
+  /// Saves the current application language for home widgets and requests
+  /// widget refresh on supported platforms.
+  static Future<void> updateWidgetLanguage(String languageIsoCode) async {
+    final bool isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+    final bool isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final bool isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
+
+    final bool isSupportedPlatform = isIOS || isAndroid || isMacOS;
+
+    if (isSupportedPlatform) {
+      try {
+        if (isIOS || isMacOS) {
+          await HomeWidget.setAppGroupId(_groupId);
+        } else {
+          // Android platform
+        }
+
+        await HomeWidget.saveWidgetData<String>(
+          'selected_language',
+          languageIsoCode,
+        );
+        await HomeWidget.updateWidget(
+          name: kEthicalScannerWidgetName,
+          androidName: 'ScanWidget',
+          iOSName: kEthicalScannerWidgetName,
+          qualifiedAndroidName: 'com.turskyi.ethical_scanner.ScanWidget',
+        );
+      } on MissingPluginException catch (e) {
+        debugPrint('HomeWidget plugin not available: $e');
+      } on PlatformException catch (e) {
+        debugPrint('HomeWidget platform exception: $e');
+      } catch (e) {
+        debugPrint('Error updating home widget language: $e');
+      }
+    } else {
+      // Platform not supported
+    }
+  }
 
   /// Listens for widget tap events during warm start and processes initial
   /// launch URIs when starting cold.

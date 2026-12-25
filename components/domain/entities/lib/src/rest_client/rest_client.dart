@@ -2,7 +2,7 @@ import 'package:entities/src/rest_client/ai_barcode_info_request.dart';
 import 'package:entities/src/rest_client/ai_barcode_info_response.dart';
 import 'package:entities/src/rest_client/ai_vegetarian_check_request.dart';
 import 'package:entities/src/rest_client/ai_vegetarian_check_response.dart';
-import 'package:entities/src/rest_client/leave_russia_response.dart';
+import 'package:entities/src/rest_client/kse_response.dart';
 import 'package:entities/src/terrorism_sponsor/terrorism_sponsor.dart';
 
 abstract interface class RestClient {
@@ -21,7 +21,7 @@ abstract interface class RestClient {
     AiVegetarianCheckRequest request,
   );
 
-  /// Queries the Leave Russia / KSE Institute barcode lookup API for company
+  /// Queries the KSE Institute / Leave Russia barcode lookup API for company
   /// operational status in Russia for the given [barcode].
   ///
   /// Example hit response:
@@ -37,8 +37,8 @@ abstract interface class RestClient {
   ///         "uk": "Залишається"
   ///       },
   ///       "companypage": {
-  ///         "en": "https://leave-russia.org/ferrero",
-  ///         "uk": "https://leave-russia.org/uk/ferrero"
+  ///         "en": "https://b4ukraine.org/what-we-do/ferrero",
+  ///         "uk": "https://b4ukraine.org/what-we-do/ferrero"
   ///       }
   ///     }
   ///   ]
@@ -52,5 +52,5 @@ abstract interface class RestClient {
   /// }
   /// ```
   /// or `"Nothing was found"`.
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({required String barcode});
+  Future<KseResponse?> getLeaveRussiaInfo({required String barcode});
 }

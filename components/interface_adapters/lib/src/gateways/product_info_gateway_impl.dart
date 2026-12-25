@@ -104,11 +104,8 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
               ),
             );
           } else {
-            final String gs1Country = _localDataSource.getGs1CountryFromBarcode(
-              inputCode,
-            );
             final Set<IsoCountry> gs1CountryCodes = _localDataSource
-                .getIsoCountryCodesFromBarcode(inputCode);
+                .getGs1IsoCountriesFromBarcode(inputCode);
             final String reportedOrigin = _localDataSource
                 .getReportedOriginFromBarcode(inputCode);
             final List<String> photoFileNames = _localDataSource
@@ -116,11 +113,8 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
             final List<String> reportedOriginPhotos = photoFileNames
                 .map((String fileName) => '$kEvidenceBaseUrl$fileName')
                 .toList();
-            if (gs1Country.isNotEmpty ||
-                gs1CountryCodes.isNotEmpty ||
-                reportedOrigin.isNotEmpty) {
+            if (gs1CountryCodes.isNotEmpty || reportedOrigin.isNotEmpty) {
               return info.copyWith(
-                gs1Country: gs1Country,
                 gs1CountryCodes: gs1CountryCodes,
                 reportedOrigin: reportedOrigin,
                 reportedOriginPhotos: reportedOriginPhotos,
@@ -148,30 +142,32 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
   }
 
   @override
-  Future<LeaveRussiaResponse?> getLeaveRussiaInfo({
+  Future<KseResponse?> getLeaveRussiaInfo({
     required String barcode,
     required Language language,
   }) async {
     final String? cached = _localDataSource.getLeaveRussiaCache(barcode);
     if (cached != null) {
-      if (cached == LeaveRussiaResponse.cacheMissSentinel) {
-        return const LeaveRussiaResponse(data: <LeaveRussiaItem>[]);
+      if (cached == KseResponse.cacheMissSentinel) {
+        return const KseResponse(data: <KseItem>[]);
       } else {
         try {
           final Object? decoded = jsonDecode(cached);
           if (decoded is Map<String, Object?>) {
-            return LeaveRussiaResponse.fromJson(decoded);
+            final KseResponse cachedResponse = KseResponse.fromJson(decoded);
+            if (cachedResponse.firstItem?.hasDetails == true) {
+              return cachedResponse;
+            }
           }
         } catch (e) {
-          debugPrint(
-            'Failed to decode cached Leave Russia info for $barcode: $e',
-          );
+          debugPrint('Failed to decode cached KSE info for $barcode: $e');
         }
       }
     }
 
-    final LeaveRussiaResponse? response = await _remoteDataSource
-        .getLeaveRussiaInfo(barcode: barcode);
+    final KseResponse? response = await _remoteDataSource.getLeaveRussiaInfo(
+      barcode: barcode,
+    );
 
     if (response != null) {
       if (response.data.isNotEmpty) {
@@ -182,7 +178,7 @@ class ProductInfoGatewayImpl implements ProductInfoGateway {
       } else {
         await _localDataSource.saveLeaveRussiaCache(
           barcode: barcode,
-          jsonString: LeaveRussiaResponse.cacheMissSentinel,
+          jsonString: KseResponse.cacheMissSentinel,
         );
       }
       return response;

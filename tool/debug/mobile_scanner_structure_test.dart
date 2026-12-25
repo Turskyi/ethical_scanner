@@ -1,5 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 
+import 'package:entities/entities.dart';
 import 'package:ethical_scanner/data/data_sources/local/local_data_source_impl.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,9 +39,8 @@ void main() {
         final Barcode productBarcode = Barcode.fromNative(productNativeMap);
 
         final LocalDataSourceImpl localDataSource = LocalDataSourceImpl();
-        final String gs1Country = localDataSource.getGs1CountryFromBarcode(
-          targetBarcode,
-        );
+        final Set<IsoCountry> gs1Countries = localDataSource
+            .getGs1IsoCountriesFromBarcode(targetBarcode);
         final String reportedOrigin = localDataSource
             .getReportedOriginFromBarcode(targetBarcode);
 
@@ -66,7 +66,10 @@ void main() {
         debugPrint('barcode.sms: ${productBarcode.sms}');
         debugPrint('barcode.geoPoint: ${productBarcode.geoPoint}');
         debugPrint('barcode.calendarEvent: ${productBarcode.calendarEvent}');
-        debugPrint('GS1 Country (from Barcode Prefix): $gs1Country');
+        final String formattedCountries = gs1Countries
+            .map((IsoCountry e) => e.englishName)
+            .join(', ');
+        debugPrint('GS1 Countries (from Barcode Prefix): $formattedCountries');
         if (reportedOrigin.isNotEmpty) {
           debugPrint('Reported Origin: $reportedOrigin');
         }
