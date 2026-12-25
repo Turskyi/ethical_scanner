@@ -113,43 +113,46 @@ void main() {
       presenter.close();
     });
 
-    test('replaces emoji-only ingredients with product name', () async {
-      presenter.add(
-        const ShowProductInfoEvent(
-          ProductInfo(
-            barcode: '7441019900043',
-            name: 'Pineapple',
-            ingredientList: <String>['🍍'],
+    test(
+      'translates emoji-only ingredients to English word instead of using product name',
+      () async {
+        presenter.add(
+          const ShowProductInfoEvent(
+            ProductInfo(
+              barcode: '7441019900043',
+              name: 'Costco',
+              ingredientList: <String>['🍍'],
+            ),
           ),
-        ),
-      );
+        );
 
-      await expectLater(
-        presenter.stream,
-        emitsThrough(isA<LoadedProductInfoState>()),
-      );
+        await expectLater(
+          presenter.stream,
+          emitsThrough(isA<LoadedProductInfoState>()),
+        );
 
-      presenter.add(
-        const CheckVegetarianWithAiEvent(
-          ingredients: '🍍',
-          barcode: '7441019900043',
-        ),
-      );
+        presenter.add(
+          const CheckVegetarianWithAiEvent(
+            ingredients: '🍍',
+            barcode: '7441019900043',
+          ),
+        );
 
-      await expectLater(
-        presenter.stream,
-        emitsThrough(isA<VegetarianCheckSuccessState>()),
-      );
+        await expectLater(
+          presenter.stream,
+          emitsThrough(isA<VegetarianCheckSuccessState>()),
+        );
 
-      expect(gateway.lastCheckedIngredients, equals('Pineapple'));
-    });
+        expect(gateway.lastCheckedIngredients, equals('pineapple'));
+      },
+    );
 
-    test('strips emojis from mixed ingredients text', () async {
+    test('translates emojis in mixed ingredients text', () async {
       presenter.add(
         const ShowProductInfoEvent(
           ProductInfo(
             barcode: '7441019900043',
-            name: 'Pineapple',
+            name: 'Costco',
             ingredientList: <String>['🍍'],
           ),
         ),
@@ -172,7 +175,10 @@ void main() {
         emitsThrough(isA<VegetarianCheckSuccessState>()),
       );
 
-      expect(gateway.lastCheckedIngredients, equals('Pineapple , Sugar'));
+      expect(
+        gateway.lastCheckedIngredients,
+        equals('Pineapple pineapple, Sugar candy'),
+      );
     });
   });
 }
